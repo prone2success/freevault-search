@@ -27,6 +27,7 @@ def main():
     p.add_argument("--country", default="US")
     p.add_argument("--count", type=int, default=5)
     p.add_argument("--all-offers", action="store_true", help="show paid offers too")
+    p.add_argument("--year", type=int, help="only show this release year")
     p.add_argument("--direct-sites", action="store_true", help="list FreeVault sites JustWatch does not index")
     a = p.parse_args()
     title = " ".join(a.title)
