@@ -27,6 +27,7 @@ def main():
     p.add_argument("--country", default="US")
     p.add_argument("--count", type=int, default=5)
     p.add_argument("--all-offers", action="store_true", help="show paid offers too")
+    p.add_argument("--direct-sites", action="store_true", help="list FreeVault sites JustWatch does not index")
     a = p.parse_args()
     title = " ".join(a.title)
     results = search(title, country=a.country, language="en", count=a.count)
@@ -47,6 +48,8 @@ def main():
             shown += 1
         if not shown:
             print("  No free offers found")
+    if not a.direct_sites:
+        return 0
     print("\nFreeVault sites not indexed by JustWatch still need direct site search:")
     for s in SITES:
         if s["name"] not in ALIASES.values():
