@@ -36,6 +36,8 @@ def main():
         print(f"No JustWatch results for {title}")
         return 1
     for e in results:
+        if a.year and e.release_year != a.year:
+            continue
         print(f"\n{e.title} ({e.release_year})")
         shown = 0
         for o in e.offers:
