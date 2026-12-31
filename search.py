@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import argparse, json, sys
+import argparse, json, shutil, subprocess, sys, webbrowser
 from pathlib import Path
 from simplejustwatchapi import search
 
@@ -29,12 +29,14 @@ def main():
     p.add_argument("--all-offers", action="store_true", help="show paid offers too")
     p.add_argument("--year", type=int, help="only show this release year")
     p.add_argument("--direct-sites", action="store_true", help="list FreeVault sites JustWatch does not index")
+    p.add_argument("--open", action="store_true", help="open the first free offer in the browser (Termux: termux-open-url)")
     a = p.parse_args()
     title = " ".join(a.title)
     results = search(title, country=a.country, language="en", count=a.count)
     if not results:
         print(f"No JustWatch results for {title}")
         return 1
+    first_free_url = None
     for e in results:
         if a.year and e.release_year != a.year:
             continue
@@ -48,9 +50,21 @@ def main():
             mark = "FREE" if free else o.monetization_type
             vault = " [FreeVault]" if site else ""
             print(f"  {mark} {o.package.name}{vault}\n    {o.url}")
+            if free and first_free_url is None:
+                first_free_url = o.url
             shown += 1
         if not shown:
             print("  No free offers found")
+    if a.open:
+        if first_free_url:
+            opener = shutil.which("termux-open-url")
+            if opener:
+                subprocess.run([opener, first_free_url], check=False)
+            else:
+                webbrowser.open(first_free_url)
+            print(f"\nOpened: {first_free_url}")
+        else:
+            print("\nNothing to open: no free offer found")
     if not a.direct_sites:
         return 0
     print("\nFreeVault sites not indexed by JustWatch still need direct site search:")
