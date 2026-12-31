@@ -29,7 +29,8 @@ def main():
     p.add_argument("--all-offers", action="store_true", help="show paid offers too")
     p.add_argument("--year", type=int, help="only show this release year")
     p.add_argument("--direct-sites", action="store_true", help="list FreeVault sites JustWatch does not index")
-    p.add_argument("--open", action="store_true", help="open the first free offer in the browser (Termux: termux-open-url)")
+    p.add_argument("--open", action="store_true", help="open the first free offer in 1DM browser on Android")
+    p.add_argument("--browser-package", default="idm.internet.download.manager", help="Android package for --open")
     a = p.parse_args()
     title = " ".join(a.title)
     results = search(title, country=a.country, language="en", count=a.count)
@@ -57,11 +58,17 @@ def main():
             print("  No free offers found")
     if a.open:
         if first_free_url:
-            opener = shutil.which("termux-open-url")
-            if opener:
-                subprocess.run([opener, first_free_url], check=False)
-            else:
-                webbrowser.open(first_free_url)
+            am = shutil.which("am")
+            opened = False
+            if am:
+                r = subprocess.run([am, "start", "-a", "android.intent.action.VIEW", "-d", first_free_url, "-p", a.browser_package], check=False, capture_output=True, text=True)
+                opened = r.returncode == 0 and "Error" not in (r.stdout + r.stderr)
+            if not opened:
+                opener = shutil.which("termux-open-url")
+                if opener:
+                    subprocess.run([opener, first_free_url], check=False)
+                else:
+                    webbrowser.open(first_free_url)
             print(f"\nOpened: {first_free_url}")
         else:
             print("\nNothing to open: no free offer found")
