@@ -30,7 +30,7 @@ def main():
     p.add_argument("--year", type=int, help="only show this release year")
     p.add_argument("--direct-sites", action="store_true", help="list FreeVault sites JustWatch does not index")
     p.add_argument("--open", action="store_true", help="open the first free offer in 1DM browser on Android")
-    p.add_argument("--browser-package", default="idm.internet.download.manager", help="Android package for --open")
+    p.add_argument("--browser-package", default="idm.internet.download.manager.plus", help="Android package for --open")
     a = p.parse_args()
     title = " ".join(a.title)
     results = search(title, country=a.country, language="en", count=a.count)
